@@ -1,0 +1,77 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges 100.0.0.0/8
+		trusted_proxies_strict
+	}
+}
+
+(public_ordering_upstream) {
+	reverse_proxy {$STEINBRENNER_UPSTREAM:employee-management.railway.internal:8080} {
+		header_up X-Forwarded-For {client_ip}
+		header_up -Cookie
+		header_down -Set-Cookie
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	encode gzip zstd
+	respond /health 200
+
+	@steinbrenner {
+		method GET HEAD
+		path /steinbrenner /steinbrenner/
+	}
+	handle @steinbrenner {
+		rewrite * /steinbrenner-assets/index.html
+		import public_ordering_upstream
+	}
+
+	@steinbrennerReads {
+		method GET HEAD
+		path /steinbrenner-assets/assets/* /api/online-ordering/steinbrenner/catalog /media/digital-menu/* /media/pos/*
+	}
+	handle @steinbrennerReads {
+		import public_ordering_upstream
+	}
+
+	@flavorImages {
+		method GET HEAD
+		path_regexp flavorImages ^/api/flavor-(assets|asset-versions)/[0-9]+$
+	}
+	handle @flavorImages {
+		import public_ordering_upstream
+	}
+
+	@steinbrennerWrites {
+		method POST
+		path /api/online-ordering/steinbrenner/quote /api/online-ordering/steinbrenner/orders
+	}
+	handle @steinbrennerWrites {
+		import public_ordering_upstream
+	}
+
+	handle {
+		root * "{{.DIST_DIR}}"
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server {
+			hide .git .env*
+		}
+	}
+}
