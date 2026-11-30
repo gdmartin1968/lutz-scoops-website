@@ -43,11 +43,20 @@
 		import public_ordering_upstream
 	}
 
-	@steinbrennerReads {
+	@yelp {
 		method GET HEAD
-		path /steinbrenner-assets/assets/* /api/online-ordering/steinbrenner/catalog /media/digital-menu/* /media/pos/*
+		path /yelp /yelp/
 	}
-	handle @steinbrennerReads {
+	handle @yelp {
+		rewrite * /yelp-assets/index.html
+		import public_ordering_upstream
+	}
+
+	@orderingReads {
+		method GET HEAD
+		path /steinbrenner-assets/assets/* /yelp-assets/assets/* /api/online-ordering/steinbrenner/catalog /api/online-ordering/yelp/catalog /media/digital-menu/* /media/pos/*
+	}
+	handle @orderingReads {
 		import public_ordering_upstream
 	}
 
@@ -59,11 +68,11 @@
 		import public_ordering_upstream
 	}
 
-	@steinbrennerWrites {
+	@orderingWrites {
 		method POST
-		path /api/online-ordering/steinbrenner/quote /api/online-ordering/steinbrenner/orders
+		path /api/online-ordering/steinbrenner/quote /api/online-ordering/steinbrenner/orders /api/online-ordering/yelp/quote /api/online-ordering/yelp/orders
 	}
-	handle @steinbrennerWrites {
+	handle @orderingWrites {
 		import public_ordering_upstream
 	}
 
