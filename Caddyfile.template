@@ -52,9 +52,18 @@
 		import public_ordering_upstream
 	}
 
+	@martinez {
+		method GET HEAD
+		path /martinez /martinez/
+	}
+	handle @martinez {
+		rewrite * /martinez-assets/index.html
+		import public_ordering_upstream
+	}
+
 	@orderingReads {
 		method GET HEAD
-		path /steinbrenner-assets/assets/* /yelp-assets/assets/* /api/online-ordering/steinbrenner/catalog /api/online-ordering/yelp/catalog /media/digital-menu/* /media/pos/*
+		path /steinbrenner-assets/assets/* /yelp-assets/assets/* /martinez-assets/assets/* /api/online-ordering/martinez/catalog /api/online-ordering/martinez/fundraiser /api/online-ordering/steinbrenner/catalog /api/online-ordering/yelp/catalog /media/digital-menu/* /media/pos/*
 	}
 	handle @orderingReads {
 		import public_ordering_upstream
@@ -70,7 +79,7 @@
 
 	@orderingWrites {
 		method POST
-		path /api/online-ordering/steinbrenner/quote /api/online-ordering/steinbrenner/orders /api/online-ordering/yelp/quote /api/online-ordering/yelp/orders
+		path /api/online-ordering/steinbrenner/quote /api/online-ordering/steinbrenner/orders /api/online-ordering/yelp/quote /api/online-ordering/yelp/orders /api/online-ordering/martinez/quote /api/online-ordering/martinez/orders
 	}
 	handle @orderingWrites {
 		import public_ordering_upstream
